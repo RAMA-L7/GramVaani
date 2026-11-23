@@ -1,0 +1,19 @@
+{
+  "version": 2,
+  "skills": {
+    "asd-ste100": {
+      "source": "danyuchn/asd-ste100-skill",
+      "commit": "65c8ab6ef5fcb3619c8e6daca43e68627f3d7b4a",
+      "sourceType": "github",
+      "skillPath": "SKILL.md",
+      "computedHash": "ad738b544dee6ee62f87440839ff2ec33879c5335c702a7ea0f47a48700c269c"
+    },
+    "simple-english": {
+      "source": "AminBlg/SimpleEnglish",
+      "commit": "300432a9e4c473229a7049ab61b8ca2522d9214c",
+      "sourceType": "github",
+      "skillPath": "skills/simple-english/SKILL.md",
+      "computedHash": "6e790385d3462e7d02270ca86db479a22d69f8a87fa16afeb85343ff42ff18af"
+    }
+  }
+}
