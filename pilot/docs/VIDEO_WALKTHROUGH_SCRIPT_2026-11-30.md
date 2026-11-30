@@ -78,6 +78,23 @@ Use synthetic content such as:
 
 ---
 
+## Optional extended demo: multiple examples
+
+If you want to show more than one example, use the four synthetic scenarios in
+`pilot/docs/DEMO_SCENARIOS_2026-11-30.md`. Load each one from
+`http://localhost:3010/research/scenarios` → **Load into worker flow (Review)**, then run the flow.
+
+Suggested short additions after the main walkthrough:
+
+| Extra shot | Transcript to load | Narration |
+|---|---|---|
+| 4:30–4:55 | Example 1 — clear Telugu | "A clear Telugu report becomes structured fields for review." |
+| 4:55–5:20 | Example 3 — missing/ambiguous | "When details are unclear, the app asks a focused question instead of guessing." |
+| 5:20–5:45 | Example 4 — combined activity label | "A combined activity phrase maps to valid options, visible as checkboxes before confirmation." |
+| 5:45–6:10 | Example 2 — Telugu + English | "Workers can mix languages; the result is still an editable draft for review." |
+
+Keep the final limitation slide after these. Do not claim accuracy or impact for any example.
+
 ## Recording checklist
 
 - [ ] Chrome on Windows 11; note version in description (observed locally: 158.0.8127.88).

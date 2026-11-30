@@ -77,6 +77,7 @@ are committed in this repository. The public link below hosts the **idea deck**,
 - **Idea deck (public HTML):** https://rama-l7.github.io/GramVaani/
 - Deck source: [IDEA_DECK_2026-11-30.md](pilot/docs/IDEA_DECK_2026-11-30.md) · [HTML](pilot/docs/IDEA_DECK_2026-11-30.html)
 - **Walkthrough script/storyboard:** [VIDEO_WALKTHROUGH_SCRIPT_2026-11-30.md](pilot/docs/VIDEO_WALKTHROUGH_SCRIPT_2026-11-30.md)
+- **Multiple synthetic demo scenarios:** [DEMO_SCENARIOS_2026-11-30.md](pilot/docs/DEMO_SCENARIOS_2026-11-30.md)
 - **Public YouTube link:** TBD — add after recording and upload.
 - **Live prototype:** not deployed. Full-stack deployment needs a public backend host; no platform credentials are available in this environment.
 
