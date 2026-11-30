@@ -25,10 +25,10 @@
 | "No real Whisper inference; no Telugu accuracy claims" | `pilot/docs/WHISPER_OFFLINE_RUNTIME_BENCHMARK_2026-11-25.md` (model missing) | Supported | None |
 | "Physical microphone acceptance not executed" | `research/instruments/OUTSTANDING_BLOCKER_REGISTER.md` TECH-01; acceptance audit | Supported | None |
 | "Public deck live" | https://rama-l7.github.io/GramVaani/ HTTP 200 | Supported | Deck HTML on `gh-pages` refreshed after count fix |
-| "`docker compose up --build` works on fresh clone" | Files added; YAML parses | **Not verified here** (no Docker CLI) | README/status doc now state this; user must run P1 |
+| "`docker compose up --build` works on fresh clone" | Verified 2026-11-30 in Ubuntu WSL2 with Docker Engine 29.1.3 / Compose v5.8.1; build, health, frontend, API flow, persistence, no-download scan all passed | Supported | Docs updated with observed results |
 | "Live app deployed" | Not deployed | **False — do not claim** | README says deck only, live app not deployed |
 
-**Audit result:** no unsupported claim remains in the deck, README or video script. The only unverified item is Docker execution, which is explicitly labeled as unexecuted.
+**Audit result:** no unsupported claim remains in the deck, README or video script. Docker execution was verified in WSL2 on 2026-11-30; the result is recorded in `pilot/docs/SUBMISSION_EXECUTION_STATUS_2026-11-30.md`.
 
 ---
 
@@ -56,7 +56,7 @@
 > Quick start: `docker compose up --build` → http://localhost:3010
 
 **Evidence**
-> Backend 28 pytest tests, frontend 20 Vitest tests, TypeScript typecheck and Next.js production build pass. Local app verified on ports 8010/3010. Synthetic end-to-end API checks covered invalid confirmation, draft fallback and valid confirmation. Reports: `pilot/docs/HANDS_ON_ACCEPTANCE_AUDIT_2026-11-25.md`, `pilot/docs/WHISPER_OFFLINE_RUNTIME_BENCHMARK_2026-11-25.md`.
+> Backend 28 pytest tests, frontend 20 Vitest tests, TypeScript typecheck and Next.js production build pass. Local app verified on ports 8010/3010. Docker Compose verified in Ubuntu WSL2: build, health, frontend, API flow, draft persistence after restart, and no model download. Synthetic end-to-end API checks covered invalid confirmation, draft fallback and valid confirmation. Reports: `pilot/docs/HANDS_ON_ACCEPTANCE_AUDIT_2026-11-25.md`, `pilot/docs/WHISPER_OFFLINE_RUNTIME_BENCHMARK_2026-11-25.md`, `pilot/docs/SUBMISSION_EXECUTION_STATUS_2026-11-30.md`.
 
 **Limitations (paste as-is)**
 > Experimental research prototype. No field validation, no participant data, no retained audio, no government integration, no official compatibility or submission. Real Whisper inference was not run because the local model was unavailable and downloads were blocked. Physical microphone acceptance and Telugu ASR accuracy are unmeasured. Voice-first is a hypothesis, not a proven reduction in workload.

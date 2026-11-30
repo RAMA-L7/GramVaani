@@ -14,9 +14,19 @@ After upload, add the public YouTube URL to `README.md` and the submission form.
 
 ## P1 — Docker verification
 
-**Status:** BLOCKED IN THIS ENVIRONMENT. Docker, Podman and nerdctl are not installed or on PATH (`docker`, `podman`, `nerdctl` all unavailable). `docker-compose.yml` parses as valid YAML, but the stack was not run.
+**Status:** VERIFIED (2026-11-30). Docker Desktop is not installed on Windows, so Docker Engine was installed inside the existing Ubuntu 24.04 WSL2 distro (root, no Windows admin needed). Verified with Docker Engine `29.1.3` and Docker Compose `v5.8.1` from `/mnt/d/GramVaani`.
 
-Run these on a machine with Docker:
+**Observed results:**
+- `docker compose up --build -d` built both images; backend became `healthy`, frontend `Up`.
+- Backend health: `{"status":"ok","pilot":true,"sandbox":false}`.
+- Frontend: HTTP 200 on `http://localhost:3010`; browser loaded `/` and `/speak` and rendered providers from the backend capabilities API.
+- Synthetic confirm returned `validation.valid=true`, `report.status=confirmed_sample`, `draft_id=draft_f2f76f31212d`.
+- Persistence: after `docker compose down && docker compose up -d`, health was OK and `GET /api/drafts/draft_f2f76f31212d` returned the saved draft with `status=confirmed_sample`.
+- ASR status: `state=not_loaded`, `local_files_only=True`; capabilities: 4 providers; no `download`/`downloading` lines in backend logs.
+
+**Fixes applied during verification:** pinned `pnpm@9.15.9` via `packageManager`, corrected `pnpm-workspace.yaml`, and changed frontend CMD to `pnpm exec next start -p 3000`.
+
+Reproduction commands (Docker host):
 
 ```bash
 # 1. Build and start
