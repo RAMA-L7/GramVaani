@@ -4,7 +4,7 @@
 **Recording rule:** use only the operator's own non-identifying synthetic speech, or synthetic text injected locally. No participant data, no beneficiary/child information, no government credentials, no real recordings retained.  
 **Publishing:** record/upload yourself as a public YouTube link; add the link to the README and submission form.
 
-**Optional narration audio (generated TTS, not human):** `pilot/docs/narration/video-walkthrough-main.mp3` (core script) or `video-walkthrough-full.mp3` (core + optional fallback lines + multi-example lines). Regenerate with `pilot/scripts/generate_narration.ps1`. If used, label it as text-to-speech in the video description.
+**Optional narration audio (generated TTS, not human):** recommended natural voice tracks are `pilot/docs/narration/video-walkthrough-main-gtts.mp3` (core script) and `video-walkthrough-full-gtts.mp3` (core + optional fallback lines + multi-example lines). Regenerate with `pilot/scripts/generate_narration_gtts.py`. Older, more robotic Windows SAPI tracks are also present. Preview all tracks at `http://127.0.0.1:8765/preview.html`. If used, label the narration as text-to-speech in the video description.
 
 **Honesty rule:** say "experimental", "sample", "not official", and "not submitted" exactly where the script says so. Do not say the system is field-validated, accurate, or integrated with any government system.
 
