@@ -80,6 +80,28 @@ Today centre SYN-PILOT-C001 లో 18 children present. Meal served అయిం
 
 ---
 
+## Demo: multiple records in Reporting History
+
+The History page currently shows **6 synthetic local records** across three dates:
+
+- 4 `Completed (sample)` records
+- 1 `Draft`
+- 1 `Corrected`
+
+Statuses are grouped by date (2026-11-28, 2026-11-29, 2026-11-30). All records use
+`SYN-PILOT-W001 / SYN-PILOT-C001` and are labeled local sample/draft — not official, not submitted.
+
+To re-seed after `docker compose down -v`, run:
+
+```bash
+py -3 pilot/scripts/seed_demo_history.py
+```
+
+The script only writes synthetic records through the local API. It stores no audio and no personal data.
+
+**Narration:**
+> “History shows several local sample records across dates and states — completed samples, a draft, and a corrected draft. These are synthetic records for demonstration only.”
+
 ## Suggested ordering in the video
 
 1. Example 1 — normal flow (full walkthrough).

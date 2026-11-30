@@ -30,6 +30,7 @@ docker compose up --build
 - Frontend: http://localhost:3010
 - Backend health: http://127.0.0.1:8010/api/health
 - Stop: `docker compose down` (add `-v` to remove the local pilot database volume)
+- Optional synthetic demo history: `py -3 pilot/scripts/seed_demo_history.py` (adds sample/draft/corrected records; no real data)
 
 The Compose stack was verified on 2026-11-30 with Docker Engine `29.1.3` / Compose `v5.8.1` inside Ubuntu
 WSL2 (build, health, frontend, API flow, persistence after restart, and no model download). Details:
