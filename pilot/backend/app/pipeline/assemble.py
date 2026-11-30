@@ -8,7 +8,15 @@ from __future__ import annotations
 from datetime import date
 from typing import Any
 
-from ..config import DEFAULT_SCHEMA_VERSION, SAMPLE_REPORT_LABEL, SYNTHETIC_CENTRE_CODE, SYNTHETIC_WORKER_CODE, fields_by_id, load_field_config
+from ..config import (
+    DEFAULT_SCHEMA_VERSION,
+    SAMPLE_REPORT_LABEL,
+    SYNTHETIC_CENTRE_CODE,
+    SYNTHETIC_WORKER_CODE,
+    fields_by_id,
+    load_field_config,
+    normalize_enum_value,
+)
 from ..models import Confirmation, Extraction, SampleReport, Worker, utc_now
 
 
@@ -29,8 +37,10 @@ def _coerce(field_id: str, value: Any) -> Any:
                 return True
             if lowered in {"false", "no", "0", "కాదు", "లేదు"}:
                 return False
-        elif ftype == "enum_list":
-            return [part.strip() for part in value.split(",") if part.strip()]
+        elif ftype in {"enum", "enum_list"}:
+            return normalize_enum_value(field_id, value)
+    if ftype in {"enum", "enum_list"}:
+        return normalize_enum_value(field_id, value)
     return value
 
 

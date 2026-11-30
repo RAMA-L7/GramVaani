@@ -5,23 +5,26 @@ export default function WorkerLayout({ children }: { children: React.ReactNode }
     <div className="app-shell">
       <header className="topbar">
         <div className="wrap topbar-inner">
-          <Link href="/" className="brand">గ్రామవాణి <small>Pilot</small></Link>
-          <div style={{ display: "flex", gap: 12, alignItems: "center" }}>
-            <Link href="/history" className="subtle-link">చరిత్ర (History)</Link>
-            <Link href="/research" className="subtle-link">పరిశోధకులు / Researcher</Link>
-          </div>
+          <Link href="/" className="brand" aria-label="GramVaani home">
+            <span className="brand-mark" aria-hidden="true">GV</span>
+            <span>గ్రామవాణి <small>GramVaani</small></span>
+          </Link>
+          <nav style={{ display: "flex", gap: 8, alignItems: "center" }}>
+            <Link href="/history" className="subtle-link">చరిత్ర</Link>
+          </nav>
         </div>
       </header>
       <main className="main">
         <div className="wrap stack-lg">
-          <div className="notice notice-warn small" role="note">
-            <strong>ప్రయోగాత్మక నమూనా (Pilot)</strong>
-            <div>ఇది అధికారిక వ్యవస్థ కాదు. ప్రభుత్వానికి సమర్పించబడదు. Synthetic / గుర్తింపు లేని సమాచారం మాత్రమే ఉపయోగించండి.</div>
-            <div className="muted">Experimental sample only — not official, not submitted. No government integration.</div>
-          </div>
           {children}
         </div>
       </main>
+      <footer style={{ padding: '18px 0 28px', color: 'var(--muted)', fontSize: '0.85rem' }}>
+        <div className="wrap" style={{ display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
+          <span>GramVaani • Voice-first reporting</span>
+          <span>Sample reports are not official and not submitted.</span>
+        </div>
+      </footer>
     </div>
   );
 }

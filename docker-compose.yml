@@ -1,0 +1,47 @@
+# GramVaani pilot: local one-command startup for a fresh clone.
+# Experimental research prototype. Synthetic / non-identifying data only.
+# Not official, not submitted, no government integration.
+
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+    ports:
+      - "8010:8010"
+    environment:
+      PILOT_CONFIG_PATH: /app/pilot/config/pilot-fields.json
+      PILOT_DB_PATH: /app/data/pilot.db
+      PILOT_AUDIO_TMP: /app/data/.audio_tmp
+      PILOT_EVALUATION_RESULTS_DIR: /app/data/evaluation-results
+      PILOT_RETAIN_AUDIO_DEFAULT: "false"
+      PILOT_CORS_ORIGINS: ${PILOT_CORS_ORIGINS:-http://localhost:3010,http://127.0.0.1:3010}
+      FASTER_WHISPER_LOCAL_FILES_ONLY: "true"
+      FASTER_WHISPER_MODEL: ${FASTER_WHISPER_MODEL:-small}
+      FASTER_WHISPER_DEVICE: ${FASTER_WHISPER_DEVICE:-cpu}
+      FASTER_WHISPER_COMPUTE_TYPE: ${FASTER_WHISPER_COMPUTE_TYPE:-int8}
+      FASTER_WHISPER_LANGUAGE: te
+      FASTER_WHISPER_WARMUP_ON_STARTUP: "false"
+    volumes:
+      - pilot-data:/app/data
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8010/api/health', timeout=3)"]
+      interval: 20s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile.frontend
+      args:
+        NEXT_PUBLIC_API_BASE: ${NEXT_PUBLIC_API_BASE:-http://localhost:8010/api}
+    ports:
+      - "3010:3000"
+    depends_on:
+      backend:
+        condition: service_healthy
+
+volumes:
+  pilot-data:

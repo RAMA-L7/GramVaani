@@ -8,11 +8,11 @@ This document records current limitations and unresolved dependencies for the Gr
 - **Correction effort/burden impact unproven.** Any reduction in documentation burden must be measured against real workflows (D-10, D-12); transcript/editing time may offset recognition gains.
 
 ## ASR approaches and dependencies
-- **Browser Web Speech API (`browser_web_speech`)**: behavior/availability varies by browser, OS, language model, and network; transcripts are client-captured and must be ingested deliberately for comparison. Not a validated accuracy baseline.
-- **Local faster-whisper (`local_faster_whisper`)**: requires optional dependency (`faster-whisper`), model download, and sufficient compute (CPU/GPU). Performance/latency will vary by model size and hardware; not run/validated here by default.
+- **Browser Web Speech API (`browser`)**: behavior/availability varies by browser, OS, language model, and network; transcripts are client-captured and must be ingested deliberately for comparison. Not a validated accuracy baseline.
+- **Local faster-whisper (`faster_whisper`)**: integrated as a first-class local server-side provider (optional `faster-whisper` dependency). Supports configurable model (default `small`), `language="te"`/Telugu, device auto-detect (`auto/cpu/cuda`) with CPU fallback, compute-type selection, reusable in-memory model cache, and runtime status (`/api/asr/status`). Requires model files/download and sufficient compute; first-run download/init can be slow. **Real Telugu/code-mixed/number accuracy, latency, and resource usage are not benchmarked on target hardware in this repo.** No accuracy claims without measured evidence.
 - **whisper.cpp**: not implemented as a bundled adapter in this framework; can be added as a local approach/adapter if needed.
-- **Cloud providers (`cloud_provider`, e.g. Google/Azure/Sarvam)**: require credentials, network access, provider terms review, and a configured adapter; none bundled. Data handling/privacy implications must be disclosed and consented before any cloud transcription.
-- **Comparison fairness:** approaches must be evaluated on the **same consented corpus** and comparable settings; missing runs must be reported as unavailable, not estimated.
+- **Cloud providers (`cloud_http`, e.g. Google/Azure/Sarvam/generic)**: require credentials, network access, provider terms review, and explicit config; no keys bundled. Data handling/privacy implications must be disclosed and consented before any cloud transcription.
+- **Comparison fairness:** approaches must be evaluated on the **same consented corpus** and comparable settings; missing runs must be reported as unavailable, not estimated. Web Speech vs Whisper identical-audio comparison is not fully automatable in headless environments and requires captured browser transcripts/timings.
 
 ## Product/scope limitations (Phase 0 / pilot constraints)
 - **No field validation (Phase 0).** Field extraction/mapping is not validated against official reporting requirements; main field config remains unverified.

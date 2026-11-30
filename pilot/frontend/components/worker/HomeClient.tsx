@@ -1,6 +1,5 @@
 'use client';
 
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { patchWorkflow } from '@/lib/workflow';
 
@@ -8,7 +7,6 @@ export default function HomeClient() {
   const router = useRouter();
 
   function startNew() {
-    // start a fresh worker flow but keep in same workflow key
     patchWorkflow({
       transcript: '',
       originalTranscript: '',
@@ -30,37 +28,40 @@ export default function HomeClient() {
 
   return (
     <div className="stack-lg">
-      <section className="card card-soft stack center" style={{ padding: '28px 20px' }}>
+      <section className="card stack center" style={{ padding: '40px 24px' }}>
+        <p className="progress">Voice reporting</p>
         <h1>నమస్కారం</h1>
-        <p className="small" style={{ fontSize: '1.15rem' }}>
-          మీ మాటలను టైప్ చేయకుండా చెప్పండి. మేము విని, నమూనా నివేదిక తయారు చేయడానికి సహాయం చేస్తాము.
+        <p className="muted" style={{ fontSize: '1.1rem', maxWidth: 520, margin: '0 auto' }}>
+          మీ రోజు నివేదికను మాట్లాడి నమోదు చేయండి. టైప్ చేయాల్సిన అవసరం లేదు.
         </p>
-        <p className="muted small">Welcome. Tap the button and speak. We will help prepare a sample report.</p>
-        <div style={{ marginTop: 8 }}>
-          <button type="button" className="mic-cta" onClick={startNew} aria-label="మాట్లాడండి - ప్రారంభించండి">
-            <span className="mic-icon" aria-hidden="true">🎤</span>
+        <div style={{ marginTop: 12 }}>
+          <button type="button" className="mic-cta" onClick={startNew} aria-label="Start speaking">
+            <span className="mic-icon" aria-hidden="true">🎙</span>
             <span>మాట్లాడండి</span>
           </button>
         </div>
-        <p className="muted small">ఒకసారి నొక్కి మాట్లాడటం ప్రారంభించండి</p>
+        <p className="small muted">Tap to start • తెలుగు లేదా Telugu + English</p>
       </section>
 
-      <section className="stack" aria-label="Simple steps">
-        <div className="card">
-          <h2>ఎలా ఉపయోగించాలి</h2>
-          <ol style={{ margin: '8px 0 0 20px', padding: 0, display: 'grid', gap: 8 }}>
-            <li><strong>మాట్లాడండి</strong> — బటన్ నొక్కి మీ వివరాలు చెప్పండి.</li>
-            <li><strong>చూడండి</strong> — వచ్చిన మాటలను సరిచూడండి.</li>
-            <li><strong>సమాధానం</strong> — అవసరమైన ప్రశ్నలకు సమాధానం ఇవ్వండి.</li>
-            <li><strong>నమూనా నివేదిక</strong> — నిర్ధారించి నమూనా నివేదిక తీసుకోండి.</li>
-          </ol>
+      <section className="card stack">
+        <h2>ఎలా పని చేస్తుంది</h2>
+        <div style={{ display: 'grid', gap: 14, marginTop: 4 }}>
+          {[
+            ['1', 'మాట్లాడండి', 'ఈ రోజు జరిగిన పని సహజంగా చెప్పండి.'],
+            ['2', 'సమీక్షించండి', 'Transcript మరియు వివరాలు సరిచూసి అవసరమైతే మార్చండి.'],
+            ['3', 'నిర్ధారించండి', 'మీరు నిర్ధారించిన తర్వాత మాత్రమే report save అవుతుంది.'],
+          ].map(([n, title, desc]) => (
+            <div key={n} style={{ display: 'flex', gap: 14, alignItems: 'flex-start' }}>
+              <div style={{ width: 32, height: 32, borderRadius: 10, background: 'var(--primary-soft)', color: 'var(--primary-dark)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700, flex: '0 0 auto' }}>{n}</div>
+              <div><div style={{ fontWeight: 650 }}>{title}</div><div className="small muted">{desc}</div></div>
+            </div>
+          ))}
         </div>
       </section>
 
-      <section className="stack">
-        <Link href="/history" className="btn btn-secondary">నా చరిత్ర చూడండి / View history</Link>
-        <Link href="/review" className="btn btn-secondary">కొనసాగించండి (ముందు సేవ్ చేసినది) / Continue saved</Link>
-      </section>
+      <div style={{ display: 'grid', gap: 12, gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))' }}>
+        <button type="button" className="btn btn-secondary" onClick={() => router.push('/history')}>చరిత్ర చూడండి</button>
+      </div>
     </div>
   );
 }

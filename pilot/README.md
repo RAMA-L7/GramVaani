@@ -13,8 +13,8 @@ The pilot track provides a space for:
 
 ## Architecture (current/planned)
 - **Frontend** (`frontend/`): Next.js app (planned/scaffolded) for mic capture, transcript editing, draft preview, and evaluation views. Dev port **3010**.
-- **Backend** (`backend/`): FastAPI service (planned/scaffolded) for sessions, ASR adapters, persistence, and APIs. Dev port **8010**.
-- **Evaluation** (`evaluation/`): stdlib-first framework for WER/CER, number/field accuracy, correction/effort/latency/failure metrics, synthetic fixtures, and ASR comparison harness (browser Web Speech capture, local faster-whisper, cloud provider via config). Outputs JSON consumable by an Evaluation page.
+- **Backend** (`backend/`): FastAPI service for sessions, ASR adapters, persistence, and APIs. Dev port **8010**. ASR providers: `browser`, `faster_whisper` (local, optional), `cloud_http`, `manual`.
+- **Evaluation** (`evaluation/`): stdlib-first framework for WER/CER, number/field accuracy, correction/effort/latency/failure metrics, synthetic fixtures, and ASR comparison harness. Outputs JSON consumable by an Evaluation page. See `docs/ASR_BENCHMARK_REPORT_2026-11-25.md`.
 - **Config/DB**: pilot-local `.env`/DB (e.g. `pilot.db*`), separate from sandbox state. Main field config remains [`../config/report-fields.json`](../config/report-fields.json) (unverified, not modified by pilot).
 - **Scripts** (`scripts/`): `start-pilot.ps1`, `stop-pilot.ps1` for Windows-friendly local startup.
 
@@ -63,9 +63,10 @@ If your environment blocks `pnpm` dev's pre-run install (ignored build scripts),
 cd D:\GramVaani\pilot\frontend
 & "C:\Program Files\nodejs\node.exe" .\node_modules\next\dist\bin\next dev --port 3010
 ```
-- Backend API: **http://127.0.0.1:8010** (health: `/api/health`, caps: `/api/asr/capabilities`)
+- Backend API: **http://127.0.0.1:8010** (health: `/api/health`, caps: `/api/asr/capabilities`, status: `/api/asr/status`)
 - Frontend app: **http://localhost:3010** (local URL to open and test)
 - Evaluation (CLI): `cd evaluation; python score.py --fixtures`
+- Whisper setup: [`docs/ASR_WHISPER_SETUP.md`](docs/ASR_WHISPER_SETUP.md)
 
 ## How to test the real microphone flow (controlled, consented)
 1. **Prereqs:** backend+frontend running, open **http://localhost:3010** in Chrome/Edge (desktop or mobile-sized view). Use synthetic/non-identifying prompts only.

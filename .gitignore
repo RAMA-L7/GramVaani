@@ -78,3 +78,12 @@ pilot/evaluation/corpus/**/consent.json
 pilot/evaluation/corpus/manifest.json
 pilot/evaluation/*.local.json
 pilot/evaluation/config.local.json
+
+# Unreviewed UI captures from local audit sessions (keep out of public commits)
+pilot/docs/screenshots/acceptance-2026-11-17/
+pilot/docs/screenshots/acceptance-audit-2026-11-25/
+pilot/docs/screenshots/voice-first-2026-11-25/
+
+# Development server logs
+**/.uvicorn*.log
+**/.next_dev*.log

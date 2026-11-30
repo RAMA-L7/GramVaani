@@ -1,4 +1,13 @@
 export type AsrMode = 'realtime' | 'batch' | 'streaming' | 'upload' | string;
+export type AsrProviderRuntimeState =
+  | 'not_loaded'
+  | 'loading'
+  | 'downloading'
+  | 'ready'
+  | 'error'
+  | 'unavailable'
+  | 'unknown'
+  | string;
 
 export interface AsrProviderCapability {
   id: string;
@@ -13,12 +22,57 @@ export interface AsrProviderCapability {
   note?: string;
   simulated?: boolean;
   description?: string;
+  // Optional runtime/model status (especially local faster-whisper)
+  status?: AsrProviderRuntimeState;
+  state?: AsrProviderRuntimeState;
+  runtime?: {
+    status?: AsrProviderRuntimeState;
+    state?: AsrProviderRuntimeState;
+    model?: string;
+    device?: string;
+    resolved_device?: string;
+    compute_type?: string;
+    progress?: number | string | null;
+    download_progress?: number | string | null;
+    message?: string;
+    error?: string;
+  } | null;
+  model?: string;
+  device?: string;
+  resolved_device?: string;
+  compute_type?: string;
+  progress?: number | string | null;
+  download_progress?: number | string | null;
+  message?: string;
+  error?: string;
 }
 
 export interface AsrCapabilitiesResponse {
   providers: AsrProviderCapability[];
   default_provider?: string | null;
   browser_web_speech_supported?: boolean;
+  // Some backends may include runtime statuses separately
+  statuses?: Record<string, AsrProviderRuntimeStatus | undefined>;
+}
+
+export interface AsrProviderRuntimeStatus {
+  provider?: string;
+  id?: string;
+  status?: AsrProviderRuntimeState;
+  state?: AsrProviderRuntimeState;
+  available?: boolean;
+  configured?: boolean;
+  model?: string;
+  device?: string;
+  resolved_device?: string;
+  compute_type?: string;
+  progress?: number | string | null;
+  download_progress?: number | string | null;
+  message?: string;
+  error?: string;
+  reason?: string;
+  note?: string;
+  runtime?: Record<string, unknown> | null;
 }
 
 export interface TranscribeResponse {

@@ -41,7 +41,8 @@ uv run pytest -q
 ## API surface (pilot)
 - `GET /api/health`
 - `GET /api/config/fields` (loads `../config/pilot-fields.json`)
-- `GET /api/asr/capabilities` and `POST /api/asr/providers` - available ASR approaches, status/requirements, notes
+- `GET /api/asr/capabilities` and `POST /api/asr/providers` - available ASR approaches, status/requirements, runtime notes
+- `GET /api/asr/status?provider=faster_whisper` - runtime/model status (availability, loading/ready/error, device/compute/model, best-effort progress)
 - `POST /api/asr/transcribe` (multipart: `audio`, `provider`, `language`, `consent_retain=false`, `retain_audio=false`) -> transcript/original_transcript/provider/confidence/segments/warnings, `simulated:false` for real paths
 - `POST /api/transcribe/submit-text` - ingest browser-recognized transcript (preserves original)
 - `POST /api/extract` - grounded extraction from transcript (`source_span` must be verbatim substring; unverifiable values dropped)
@@ -52,11 +53,11 @@ uv run pytest -q
 - `GET /api/evaluation/summary` (reads local `../evaluation/results/*.json` if present)
 
 ## ASR approaches (investigated/supported)
-No provider is chosen based on advertised accuracy (D-12). Accent/noise robustness for Telugu is **not guaranteed**; capabilities and limits are reported by `/api/asr/capabilities`.
+No provider is chosen based on advertised accuracy (D-12). Accent/noise robustness for Telugu is **not guaranteed**; capabilities and limits are reported by `/api/asr/capabilities` and `/api/asr/status`.
 
 1. **`browser` / `client_provided`**: Frontend performs recognition (e.g. Web Speech API where supported) and submits transcript via `/api/transcribe/submit-text`. Real end-to-end path when browser supports it; support/accuracy vary by browser/device/language.
-2. **`faster_whisper`** (local server-side): Uses `faster-whisper` if installed/configured. Configure with `FASTER_WHISPER_MODEL` (e.g. `small`/`medium`), device/compute/download root env vars. May download models on first use and may require ffmpeg/audio deps; missing deps/model return clear errors (no fake recognition).
-3. **`cloud_http`** (configurable generic adapter): HTTP/SDK-ready adapter for configured providers via env vars - `CLOUD_ASR_PROVIDER=google_stt|azure_speech|sarvam|generic` plus `CLOUD_ASR_ENDPOINT`, `CLOUD_ASR_API_KEY`, `CLOUD_ASR_PROJECT_ID`, `CLOUD_ASR_REGION`, `CLOUD_ASR_LANGUAGE`, etc. If credentials/config are missing, returns clear configuration-required status; when configured it attempts provider/generic HTTP transcription (no keys hardcoded).
+2. **`faster_whisper`** (local server-side, first-class): Uses `faster-whisper` when installed. Default `FASTER_WHISPER_MODEL=small`, `FASTER_WHISPER_LANGUAGE=te`, `FASTER_WHISPER_DEVICE=auto` (CUDA if available else CPU), configurable compute type/beam/VAD/threads/workers/download root. Model is cached/reused in memory (not loaded per request). Runtime status exposed by `/api/asr/status`. May download models on first use and may require ffmpeg/PyAV codec support; missing deps/model/runtime failures return clear errors (no fake recognition). No accuracy claims without measured evidence.
+3. **`cloud_http`** (configurable generic adapter): HTTP adapter for configured providers via env vars - `CLOUD_ASR_PROVIDER=google_stt|azure_speech|sarvam|generic` plus endpoint/key/project/region/language/timeout. If config/credentials are missing, returns clear configuration-required status; when configured it attempts provider HTTP transcription (no keys hardcoded).
 4. **`manual` / `none`**: Fallback when no automated recognition is available/desired; user provides transcript manually (no fabricated recognition).
 
 **Important:** Providers never fake successful recognition. Failures/unavailable states are reported explicitly.

@@ -22,10 +22,7 @@ export default function ReviewPage() {
 
   async function onContinue() {
     const transcript = text.trim();
-    if (!transcript) {
-      setError('మాటలు లేవు. దయచేసి మాట్లాడండి లేదా టైప్ చేయండి. (No text to continue.)');
-      return;
-    }
+    if (!transcript) { setError('Transcript ఖాళీగా ఉంది. దయచేసి మాట్లాడండి లేదా టైప్ చేయండి.'); return; }
     setBusy(true);
     setError(null);
     try {
@@ -36,33 +33,26 @@ export default function ReviewPage() {
       const corrections: Record<string, unknown> = {};
       exs.forEach((ex) => { corrections[ex.field_id] = coerceLike(stringifyValue(ex.value), ex.value); });
       patchWorkflow({
-        transcript,
-        originalTranscript: original || transcript,
-        extractions: exs,
-        gaps: res.gaps || [],
-        ambiguities: res.ambiguities || [],
-        corrections,
-        answers: {},
-        report: null,
-        validation: null,
+        transcript, originalTranscript: original || transcript,
+        extractions: exs, gaps: res.gaps || [], ambiguities: res.ambiguities || [],
+        corrections, answers: {}, report: null, validation: null,
       });
       router.push('/questions');
     } catch (err) {
-      setError(`ముందుకు వెళ్లలేకపోయాము. దయచేసి మళ్లీ ప్రయత్నించండి. (${errorMessage(err)})`);
-    } finally {
-      setBusy(false);
-    }
+      setError(`Could not process transcript. ${errorMessage(err)}`);
+    } finally { setBusy(false); }
   }
 
   return (
     <div className="stack-lg">
-      <section className="stack">
-        <h1>మాటలను సరిచూడండి</h1>
-        <p className="muted">కింద వచ్చిన మాటలు సరిగ్గా ఉన్నాయా చూడండి. తప్పు ఉంటే మార్చండి.</p>
+      <section className="card stack">
+        <p className="progress">Step 2 of 4</p>
+        <h1>Review transcript</h1>
+        <p className="muted">Check the transcript below. Correct any names, numbers, dates, or words before continuing.</p>
       </section>
 
       <section className="card stack">
-        <label className="label" htmlFor="transcript">మీ మాటలు (Telugu / English)</label>
+        <label className="label" htmlFor="transcript">Transcript</label>
         <textarea
           id="transcript"
           lang="te"
@@ -70,40 +60,27 @@ export default function ReviewPage() {
           onChange={(e) => {
             const v = e.target.value;
             setText(v);
-            // Transcript changed: invalidate stale extraction/clarification/confirmation state until re-extracted.
-            patchWorkflow({
-              transcript: v,
-              report: null,
-              validation: null,
-              extractions: [],
-              gaps: [],
-              ambiguities: [],
-              answers: {},
-              corrections: {},
-            });
+            patchWorkflow({ transcript: v, report: null, validation: null, extractions: [], gaps: [], ambiguities: [], answers: {}, corrections: {} });
           }}
-          placeholder="ఇక్కడ మీ మాటలు కనిపిస్తాయి. అవసరమైతే టైప్ చేయండి."
+          placeholder="Your transcript appears here."
         />
-        <p className="small muted">మీరు మార్చిన మాటలనే మేము ఉపయోగిస్తాము. (Your edits will be used.)</p>
       </section>
 
       {original && original !== text && (
         <details className="simple">
-          <summary>మొదటి మాటలు చూడండి (Original)</summary>
+          <summary>View original transcript</summary>
           <div className="transcript-box" lang="te" style={{ marginTop: 10 }}>{original}</div>
-          <button type="button" className="btn btn-secondary" style={{ marginTop: 10 }} onClick={() => setText(original)}>మొదటి మాటలు తిరిగి పెట్టండి</button>
+          <button type="button" className="btn btn-secondary" style={{ marginTop: 10 }} onClick={() => setText(original)}>Restore original</button>
         </details>
       )}
 
-      {error && <div className="notice notice-error" role="alert"><strong>సమస్య</strong><div>{error}</div></div>}
+      {error && <div className="notice notice-error" role="alert"><strong>Could not continue</strong><div>{error}</div></div>}
 
       <section className="stack">
-        <button type="button" className="btn btn-primary" onClick={onContinue} disabled={busy}>
-          {busy ? 'దయచేసి వేచి ఉండండి…' : 'సరే, ముందుకు వెళ్లండి'}
-        </button>
+        <button type="button" className="btn btn-primary" onClick={onContinue} disabled={busy}>{busy ? 'Processing…' : 'Continue'}</button>
         <div className="btn-row btn-row-inline">
-          <Link href="/speak" className="btn btn-secondary">🎤 మళ్లీ మాట్లాడండి</Link>
-          <Link href="/" className="btn btn-secondary">🏠 మొదటి స్క్రీన్</Link>
+          <Link href="/speak" className="btn btn-secondary">Record again</Link>
+          <Link href="/" className="btn btn-secondary">Home</Link>
         </div>
       </section>
     </div>

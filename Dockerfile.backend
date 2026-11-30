@@ -1,0 +1,47 @@
+# GramVaani pilot backend image (local research prototype, not official)
+FROM python:3.11-slim
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PIP_DISABLE_PIP_VERSION_CHECK=1
+
+# ffmpeg is used by faster-whisper/av for local audio decoding only.
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends ffmpeg \
+ && rm -rf /var/lib/apt/lists/*
+
+RUN pip install --no-cache-dir \
+    "fastapi>=0.110" \
+    "uvicorn[standard]>=0.29" \
+    "pydantic>=2.6" \
+    "python-multipart>=0.0.9" \
+    "jsonschema>=4.21" \
+    "httpx>=0.27" \
+    "faster-whisper>=1.0" \
+    "pytest>=8.0"
+
+WORKDIR /app
+COPY pilot/backend/ /app/pilot/backend/
+COPY pilot/config/ /app/pilot/config/
+COPY pilot/evaluation/ /app/pilot/evaluation/
+
+# Runtime data lives on a volume; never bake DBs, audio or logs into the image.
+RUN mkdir -p /app/data/.audio_tmp /app/data/evaluation-results
+
+ENV PILOT_CONFIG_PATH=/app/pilot/config/pilot-fields.json \
+    PILOT_DB_PATH=/app/data/pilot.db \
+    PILOT_AUDIO_TMP=/app/data/.audio_tmp \
+    PILOT_EVALUATION_RESULTS_DIR=/app/data/evaluation-results \
+    PILOT_RETAIN_AUDIO_DEFAULT=false \
+    FASTER_WHISPER_LOCAL_FILES_ONLY=true \
+    FASTER_WHISPER_MODEL=small \
+    FASTER_WHISPER_DEVICE=cpu \
+    FASTER_WHISPER_COMPUTE_TYPE=int8 \
+    FASTER_WHISPER_LANGUAGE=te \
+    FASTER_WHISPER_WARMUP_ON_STARTUP=false
+
+WORKDIR /app/pilot/backend
+EXPOSE 8010
+
+# Experimental sample-only pilot; no government integration.
+CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8010"]

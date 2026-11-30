@@ -54,17 +54,26 @@ export default function DiagnosticsPage() {
         {caps && (
           <>
             <p className="small muted">Default: <code>{String(caps.default_provider ?? 'n/a')}</code></p>
-            <div className="table-scroll"><table className="data-table"><thead><tr><th>Provider</th><th>Available</th><th>Configured</th><th>Requires credentials</th><th>Modes</th><th>Notes</th></tr></thead><tbody>
-              {(caps.providers || []).map((p) => (
+            <div className="table-scroll"><table className="data-table"><thead><tr><th>Provider</th><th>Available</th><th>Configured</th><th>Requires credentials</th><th>Modes</th><th>Runtime</th><th>Notes</th></tr></thead><tbody>
+              {(caps.providers || []).map((p) => {
+                const runtime = p.runtime || {};
+                const status = p.status || p.state || runtime.status || runtime.state;
+                const model = p.model || runtime.model;
+                const device = p.resolved_device || p.device || runtime.resolved_device || runtime.device;
+                const compute = p.compute_type || runtime.compute_type;
+                const progress = p.download_progress ?? p.progress ?? runtime.download_progress ?? runtime.progress;
+                const runtimeBits = [status ? `state=${String(status)}` : null, model ? `model=${model}` : null, device ? `device=${device}` : null, compute ? `compute=${compute}` : null, progress != null ? `progress=${progress}` : null].filter(Boolean).join(', ');
+                return (
                 <tr key={p.id}>
                   <td><strong>{p.name || p.label || p.id}</strong><br /><code>{p.id}</code></td>
                   <td>{String(p.available !== false)}</td>
                   <td>{String(p.configured !== false)}</td>
                   <td>{String(!!p.requires_credentials)}</td>
                   <td>{(p.modes || []).join(', ') || '—'}</td>
-                  <td className="small">{p.reason || p.note || p.description || '—'}</td>
+                  <td className="small">{runtimeBits || '—'}</td>
+                  <td className="small">{p.reason || p.note || p.description || p.message || p.error || '—'}</td>
                 </tr>
-              ))}
+              );})}
             </tbody></table></div>
             <details className="simple"><summary>Raw capabilities JSON</summary><pre className="json" style={{ marginTop: 10 }}>{JSON.stringify(caps, null, 2)}</pre></details>
           </>
@@ -72,7 +81,7 @@ export default function DiagnosticsPage() {
       </section>
 
       <section className="notice notice-info small">
-        <strong>Worker flow behavior:</strong> Worker UI auto-selects the best available speech path (browser Web Speech for live transcript when supported; recorded audio sent to an available/configured backend provider when needed) and never fakes recognition. Provider selection and credential setup remain here for testing.
+        <strong>Worker flow behavior:</strong> Worker Speak screen shows an explicit ASR provider selector (Browser Web Speech, Local Whisper/faster-whisper, Cloud HTTP, Manual). Browser uses live speech capture; server providers transcribe recorded audio. Provider/runtime errors are shown clearly and workers can review/edit transcripts before confirmation/submission. No recordings are retained by the frontend.
       </section>
     </div>
   );

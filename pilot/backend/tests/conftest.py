@@ -26,8 +26,12 @@ def test_env(tmp_path, monkeypatch):
     monkeypatch.setenv("PILOT_RETAIN_AUDIO_DEFAULT", "false")
     # Clear cloud/faster-whisper env to make tests deterministic
     for k in [
-        "FASTER_WHISPER_MODEL", "CLOUD_ASR_PROVIDER", "CLOUD_ASR_ENDPOINT",
-        "CLOUD_ASR_API_KEY", "CLOUD_ASR_PROJECT_ID", "CLOUD_ASR_REGION",
+        "FASTER_WHISPER_MODEL", "FASTER_WHISPER_DEVICE", "FASTER_WHISPER_COMPUTE_TYPE",
+        "FASTER_WHISPER_DOWNLOAD_ROOT", "FASTER_WHISPER_LANGUAGE", "FASTER_WHISPER_CPU_THREADS",
+        "FASTER_WHISPER_NUM_WORKERS", "FASTER_WHISPER_BEAM_SIZE", "FASTER_WHISPER_VAD_FILTER",
+        "FASTER_WHISPER_WARMUP_ON_STARTUP",
+        "CLOUD_ASR_PROVIDER", "CLOUD_ASR_ENDPOINT", "CLOUD_ASR_API_KEY",
+        "CLOUD_ASR_PROJECT_ID", "CLOUD_ASR_REGION",
     ]:
         monkeypatch.delenv(k, raising=False)
 

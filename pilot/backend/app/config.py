@@ -114,6 +114,117 @@ def field_option_values(field: dict[str, Any]) -> list[str]:
     return values
 
 
+def _norm_token(value: Any) -> str:
+    return str(value).strip().lower().replace("-", "_").replace(" ", "_")
+
+
+def field_option_lookup(field: dict[str, Any]) -> dict[str, str]:
+    """Map canonical value, English label, Telugu label, and common aliases to canonical option value."""
+    lookup: dict[str, str] = {}
+    for opt in field.get("options") or []:
+        if isinstance(opt, dict):
+            canonical = str(opt.get("value"))
+        else:
+            canonical = str(opt)
+            opt = {"value": canonical}
+        for key in ("value", "label_en", "label_te"):
+            v = opt.get(key)
+            if v is None:
+                continue
+            lookup[_norm_token(v)] = canonical
+        # common aliases / synonyms (pilot-safe, explicit)
+        aliases = {
+            "pre_school": ["preschool", "pre_school_education", "class", "ప్రీ_స్కూల్", "ప్రీస్కూల్", "పాఠశాల"],
+            "nutrition": ["meal", "food", "nutrition_meal", "భోజనం", "ఆహారం", "పోషణ", "న్యూట్రిషన్"],
+            "health_check": ["health", "checkup", "healthcheck", "ఆరోగ్య_తనిఖీ", "హెల్త్_చెక్", "ఆరోగ్యం", "ఆరోగ్య_పరీక్ష"],
+            "weighing": ["weight", "weight_check", "బరువు", "తూకం", "బరువు_తూకం"],
+            "home_visit": ["homevisit", "visit", "ఇంటి_సందర్శన", "గృహ_సందర్శన"],
+        }.get(canonical, [])
+        for a in aliases:
+            lookup[_norm_token(a)] = canonical
+    return lookup
+
+
+def normalize_enum_value(field_id: str, value: Any) -> Any:
+    spec = fields_by_id().get(field_id, {})
+    ftype = spec.get("type")
+    if ftype not in {"enum", "enum_list"}:
+        return value
+    lookup = field_option_lookup(spec)
+    canonical_values = field_option_values(spec)
+
+    def map_one(raw: Any) -> str | None:
+        if raw is None:
+            return None
+        s = str(raw).strip()
+        if not s:
+            return None
+        mapped = lookup.get(_norm_token(s))
+        if mapped:
+            return mapped
+        # containment fallback: find known option tokens/aliases inside text
+        token = _norm_token(s)
+        hits: list[str] = []
+        for k, canon in lookup.items():
+            if not k or canon not in canonical_values:
+                continue
+            # avoid tiny/noisy matches
+            if len(k) < 3:
+                continue
+            if k == token or k in token or token in k:
+                if canon not in hits:
+                    hits.append(canon)
+        if len(hits) == 1:
+            return hits[0]
+        return s
+
+    if ftype == "enum":
+        if isinstance(value, str):
+            return map_one(value) or value.strip()
+        return value
+
+    # enum_list
+    items = value
+    if isinstance(value, str):
+        raw_text = value
+        # split common separators: comma, semicolon, slash, ampersand, plus, Telugu/English "and"
+        import re
+        parts = re.split(r"[,;/&+\n]+|\s+(?:and|అండ్|మరియు)\s+", raw_text, flags=re.IGNORECASE)
+        items = [p.strip() for p in parts if p and p.strip()]
+    if not isinstance(items, list):
+        return value
+
+    out: list[str] = []
+    for item in items:
+        mapped = map_one(item)
+        if not mapped:
+            continue
+        # If a single chunk contains multiple canonical options, expand it.
+        if mapped not in canonical_values:
+            token = _norm_token(mapped)
+            multi_hits: list[str] = []
+            for k, canon in lookup.items():
+                if len(k) >= 3 and canon in canonical_values and k in token and canon not in multi_hits:
+                    multi_hits.append(canon)
+            if len(multi_hits) > 1:
+                for h in multi_hits:
+                    if h not in out:
+                        out.append(h)
+                continue
+        if mapped not in out:
+            out.append(mapped)
+
+    # final fallback: if nothing mapped but whole string contains known options
+    if not out and isinstance(value, str):
+        token = _norm_token(value)
+        for k, canon in lookup.items():
+            if len(k) >= 3 and canon in canonical_values and k in token and canon not in out:
+                out.append(canon)
+        if out:
+            return out
+    return out
+
+
 def field_min_max(field: dict[str, Any]) -> tuple[int | None, int | None]:
     if isinstance(field.get("validation"), dict):
         v = field["validation"]

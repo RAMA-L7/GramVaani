@@ -21,6 +21,54 @@ burden for Anganwadi workers in Andhra Pradesh.**
 | **Official workflow compatibility** | **Unverified** (fields/workflows/mappings not field-validated). |
 | **Government integration** | **None** (no submission, no credentials, no automated interaction, no approval). |
 
+## Quick start (one command, fresh clone)
+
+```bash
+docker compose up --build
+```
+
+- Frontend: http://localhost:3010
+- Backend health: http://127.0.0.1:8010/api/health
+- Stop: `docker compose down` (add `-v` to remove the local pilot database volume)
+
+The images build from the repository root. Runtime data (local SQLite DB, temp audio, evaluation results)
+is kept in a named volume and is **never baked into the image**. No model is downloaded at build time;
+`FASTER_WHISPER_LOCAL_FILES_ONLY=true` blocks network model fallback. Browser Web Speech, Cloud HTTP
+and Manual input remain available as fallback providers. See
+[pilot/docs/ASR_WHISPER_SETUP.md](pilot/docs/ASR_WHISPER_SETUP.md) for offline model staging.
+
+### Environment variables
+
+Templates: [pilot/.env.example](pilot/.env.example) and [pilot/backend/.env.example](pilot/backend/.env.example).
+Copy to `.env` locally; **do not commit real secrets or `.env` files** (already gitignored).
+
+| Variable | Default | Purpose | Secret? |
+|---|---|---|---|
+| `PILOT_CORS_ORIGINS` | `http://localhost:3010,...` | Browser origins allowed to call the backend | No |
+| `NEXT_PUBLIC_API_BASE` | `http://localhost:8010/api` | Backend API URL baked into the frontend bundle; set at **build time** for a public backend | No |
+| `PILOT_DB_PATH` | `pilot.db` | Local SQLite pilot DB path (volume-mounted in Compose) | No |
+| `PILOT_AUDIO_TMP` | `.audio_tmp` | Temporary upload directory; deleted after transcription | No |
+| `PILOT_RETAIN_AUDIO_DEFAULT` | `false` | Audio retention switch; pilot does not retain recordings by default | No |
+| `PILOT_CONFIG_PATH` | `pilot/config/pilot-fields.json` | Pilot-only field config (sandbox config is never read) | No |
+| `FASTER_WHISPER_MODEL` | `small` | Local ASR model alias (`Systran/faster-whisper-small`) | No |
+| `FASTER_WHISPER_DEVICE` | `cpu` | `cpu`, `cuda`, or `auto` (auto falls back to CPU) | No |
+| `FASTER_WHISPER_COMPUTE_TYPE` | `int8` | `int8`, `float32`, `auto`, etc. | No |
+| `FASTER_WHISPER_LANGUAGE` | `te` | Language hint (Telugu) | No |
+| `FASTER_WHISPER_LOCAL_FILES_ONLY` | `true` | Blocks model download/network fallback | No |
+| `FASTER_WHISPER_DOWNLOAD_ROOT` | empty | Optional path to an approved, pre-staged local model cache | No |
+| `FASTER_WHISPER_WARMUP_ON_STARTUP` | `false` | Optional background model warmup | No |
+| `CLOUD_ASR_PROVIDER` | empty | Optional secondary cloud ASR adapter (`google_stt`, `azure_speech`, `sarvam`, `generic`) | No |
+| `CLOUD_ASR_ENDPOINT` | empty | Optional cloud ASR endpoint | No |
+| `CLOUD_ASR_API_KEY` | empty | Optional cloud ASR credential — inject at runtime | **Yes** |
+| `CLOUD_ASR_PROJECT_ID` / `CLOUD_ASR_REGION` | empty | Optional cloud-specific settings | No |
+
+No government credentials, integrations or submissions exist in this repository. Experimental sample reports
+are labeled `PILOT_UNVERIFIED / NOT_OFFICIAL / NOT SUBMITTED`.
+
+**Deployment note:** Compose is provided for local/fresh-clone startup. A public deployment also needs a
+publicly reachable backend and `NEXT_PUBLIC_API_BASE` rebuilt to point at it; no deployment credentials
+are committed in this repository.
+
 **Test/report labeling:** repository test and verification reports (e.g. `pilot/docs/TEST_AND_VERIFICATION_REPORT.md`, `pilot/docs/VERIFICATION_REPORT_WORKER_UI.md`) are **repository-reported** for the commits they describe; they should be read with their stated scope/commit context and are not independent reproductions unless explicitly stated.
 
 ---

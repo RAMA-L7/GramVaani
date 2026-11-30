@@ -1,4 +1,4 @@
-"""ASR provider registry and capability reporting."""
+﻿"""ASR provider registry and capability reporting."""
 from __future__ import annotations
 
 from typing import Any
@@ -6,7 +6,7 @@ from typing import Any
 from .base import ASRError, ASRProvider
 from .browser import BrowserASRProvider
 from .cloud_http import CloudHTTPASRProvider
-from .faster_whisper import FasterWhisperASRProvider
+from .faster_whisper import FasterWhisperASRProvider, get_runtime_status as get_faster_whisper_runtime_status
 from .manual import ManualASRProvider
 
 
@@ -45,6 +45,34 @@ def get_provider(provider_id: str | None) -> ASRProvider:
             return p
     known = [p.id for p in all_providers()] + sorted(ALIASES.keys())
     raise ASRError(f"Unknown ASR provider '{provider_id}'.", status_code=400, details={"known": known})
+
+
+def get_runtime_status(provider_id: str | None = None) -> dict[str, Any]:
+    pid = normalize_provider_id(provider_id) if provider_id else None
+    if pid is None:
+        return get_provider_statuses()
+    if pid == "faster_whisper":
+        return {"provider": "faster_whisper", **get_faster_whisper_runtime_status()}
+    # Generic status for other providers based on capability.
+    provider = get_provider(pid)
+    cap = provider.capability()
+    return {
+        "provider": provider.id,
+        "state": "ready" if cap.get("available") else "unavailable",
+        "message": "; ".join(cap.get("notes") or []) or None,
+        "available": bool(cap.get("available")),
+        "configured": bool(cap.get("configured", cap.get("available"))),
+    }
+
+
+def get_provider_statuses() -> dict[str, Any]:
+    statuses = []
+    for p in all_providers():
+        try:
+            statuses.append(get_runtime_status(p.id))
+        except Exception as exc:
+            statuses.append({"provider": p.id, "state": "error", "message": str(exc), "available": False})
+    return {"providers": statuses}
 
 
 def capabilities_response() -> dict[str, Any]:

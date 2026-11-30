@@ -30,7 +30,12 @@ from ..pipeline.assemble import assemble_sample_report
 from ..pipeline.clarify import build_questions
 from ..pipeline.extract import gaps_from
 from ..providers.asr.base import ASRError
-from ..providers.asr.registry import capabilities_response as _capabilities_response, get_provider
+from ..providers.asr.registry import (
+    capabilities_response as _capabilities_response,
+    get_provider,
+    get_provider_statuses,
+    get_runtime_status as get_asr_runtime_status,
+)
 from ..providers.extraction.rules import RuleExtractionProvider
 from ..validation import validate_report
 
@@ -90,6 +95,8 @@ def capabilities_response() -> dict[str, Any]:
             "modes": [p.get("mode")] if p.get("mode") else [],
             "reason": "; ".join(p.get("notes") or []),
             "languages": ["te-IN", "en-IN", "te"],
+            "runtime": p.get("runtime"),
+            "status": p.get("status") or (p.get("runtime") or {}).get("state"),
         })
     return {
         **base,
@@ -117,6 +124,16 @@ def asr_capabilities() -> dict[str, Any]:
 @router.post("/asr/providers")
 def asr_providers() -> dict[str, Any]:
     return capabilities_response()
+
+
+@router.get("/asr/status")
+def asr_status(provider: str | None = None) -> dict[str, Any]:
+    try:
+        if provider:
+            return get_asr_runtime_status(provider)
+        return get_provider_statuses()
+    except ASRError as exc:
+        raise _http_error(exc)
 
 
 async def _handle_audio_transcribe(audio: UploadFile, provider: str, language: str | None, consent_retain: bool, retain_audio: bool) -> Any:

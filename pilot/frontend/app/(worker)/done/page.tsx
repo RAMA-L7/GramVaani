@@ -34,7 +34,6 @@ export default function DonePage() {
     try {
       const wf = loadWorkflow();
       const wasCompleted = isConfirmedSampleReport(report as any);
-      const metaStatus = wasCompleted ? 'corrected' : undefined;
       const res = await api.saveDraft({
         draft_id: draftId || wf.draftId,
         transcript: wf.transcript,
@@ -43,21 +42,13 @@ export default function DonePage() {
         extractions: wf.extractions,
         answers: wf.answers,
         corrections: wf.corrections,
-        meta: { sample: true, saved_from: 'worker_done', worker_code: wf.workerProfile?.worker_code, centre_code: wf.workerProfile?.centre_code, report_date: (report as any)?.report_date, status: metaStatus },
+        meta: { sample: true, saved_from: 'worker_done', worker_code: wf.workerProfile?.worker_code, centre_code: wf.workerProfile?.centre_code, report_date: (report as any)?.report_date, status: wasCompleted ? 'corrected' : undefined },
       });
       const id = (res as any).id || (res as any).draft_id || (res as any).draft?.id;
-      if (id) {
-        setDraftId(id);
-        patchWorkflow({ draftId: id });
-      }
-      setMsg(
-        wasCompleted
-          ? 'సవరించిన డ్రాఫ్ట్ సేవ్ అయింది. (Corrected draft saved.)'
-          : 'డ్రాఫ్ట్ సేవ్ అయింది (నిర్ధారించబడలేదు). (Draft saved — not confirmed.)'
-      );
-    } catch (e) {
-      setError(`సేవ్ కాలేదు. (${errorMessage(e)})`);
-    } finally { setBusy(null); }
+      if (id) { setDraftId(id); patchWorkflow({ draftId: id }); }
+      setMsg(wasCompleted ? 'Saved.' : 'Draft saved.');
+    } catch (e) { setError(`Save failed. ${errorMessage(e)}`); }
+    finally { setBusy(null); }
   }
 
   async function exportJson() {
@@ -67,11 +58,11 @@ export default function DonePage() {
     try {
       const blob = await fetchExportBlob(payload as any);
       const url = URL.createObjectURL(blob);
-      const a = document.createElement('a'); a.href = url; a.download = `gramvaani-sample-report-${Date.now()}.json`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
-      setMsg(confirmed ? 'డౌన్‌లోడ్ అయింది. (Downloaded.)' : 'డ్రాఫ్ట్ డౌన్‌లోడ్ అయింది (నిర్ధారించబడలేదు). (Draft downloaded — not confirmed.)');
+      const a = document.createElement('a'); a.href = url; a.download = `gramvaani-report-${Date.now()}.json`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+      setMsg('Downloaded.');
     } catch {
-      downloadJson(`gramvaani-sample-report-${Date.now()}.json`, payload);
-      setMsg(confirmed ? 'డౌన్‌లోడ్ అయింది (local).' : 'డ్రాఫ్ట్ డౌన్‌లోడ్ అయింది (local, నిర్ధారించబడలేదు).');
+      downloadJson(`gramvaani-report-${Date.now()}.json`, payload);
+      setMsg('Downloaded.');
     } finally { setBusy(null); }
   }
 
@@ -80,50 +71,32 @@ export default function DonePage() {
 
   return (
     <div className="stack-lg">
-      <section className={`card stack center ${confirmed ? 'card-soft' : ''}`}>
-        <div style={{ fontSize: '2.5rem' }} aria-hidden="true">{confirmed ? '✅' : '📝'}</div>
-        <h1>{confirmed ? 'నమూనా నివేదిక సిద్ధం' : 'డ్రాఫ్ట్ (నిర్ధారించబడలేదు)'}</h1>
-        <p>
-          {confirmed
-            ? 'మీరు నిర్ధారించిన నమూనా నివేదిక తయారైంది. ఇది అధికారికం కాదు, ఎక్కడికీ పంపబడలేదు.'
-            : 'ఈ రికార్డు ఇంకా నిర్ధారించబడిన నమూనా నివేదిక కాదు. దయచేసి తిరిగి వెళ్లి వివరాలు సరిచేసి నిర్ధారించండి. (Draft only — not confirmed, not submitted.)'}
-        </p>
+      <section className={`card stack center ${confirmed ? 'card-soft' : ''}`} style={{ padding: '32px 24px' }}>
+        <div style={{ width: 64, height: 64, borderRadius: 20, background: confirmed ? 'var(--ok-soft)' : 'var(--warn-soft)', color: confirmed ? 'var(--ok)' : '#92400e', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: '1.8rem', margin: '0 auto' }} aria-hidden="true">
+          {confirmed ? '✓' : '○'}
+        </div>
+        <h1>{confirmed ? 'Report ready' : 'Draft saved'}</h1>
+        <p className="muted">{confirmed ? 'Your sample report has been confirmed and saved locally.' : 'This report is not confirmed yet. Review and confirm to complete it.'}</p>
+        <p className="small muted">Sample report • Not official • Not submitted</p>
       </section>
-
-      <div className="notice notice-warn">
-        <strong>ప్రయోగాత్మక నమూనా — సమర్పించబడలేదు / Not official, not submitted</strong>
-        <div>Experimental sample/draft — not official, not submitted to any government system.</div>
-      </div>
 
       {!confirmed && (
         <div className="notice notice-error" role="alert">
-          <strong>నిర్ధారణ లేదు / Not confirmed</strong>
-          <div>ఈ నివేదిక డ్రాఫ్ట్ స్థితిలో ఉంది (explicit confirmation లేదు లేదా validation పూర్తి కాలేదు). నిర్ధారించిన నమూనాగా చూపబడదు. Please return to the report, fix issues, and confirm again.</div>
-        </div>
-      )}
-
-      {validation && !validation.valid && (
-        <div className="notice notice-info">
-          <strong>కొన్ని వివరాలు చూడండి / Validation issues</strong>
-          <div>నమూనా నివేదికలో ఖాళీలు/గమనికలు ఉండవచ్చు. అవసరమైతే తిరిగి సరిచేయండి.</div>
-          {Array.isArray(validation.errors) && validation.errors.length > 0 && (
-            <ul style={{ marginTop: 8, marginBottom: 0, paddingLeft: 18 }}>
-              {validation.errors.map((e, i) => <li key={i}>{e}</li>)}
-            </ul>
-          )}
+          <strong>Confirmation required</strong>
+          <div>Go back to review, fix any issues, and confirm explicitly.</div>
         </div>
       )}
 
       <section className="card stack">
-        <h2>{confirmed ? 'నమూనా నివేదిక వివరాలు' : 'డ్రాఫ్ట్ వివరాలు (Draft details)'}</h2>
+        <h2>Report details</h2>
         <div className="field-list">
           {entries.map(([k, v]) => (
             <div className="field-item" key={k}>
-              <div style={{ fontWeight: 700 }}>{teLabelFor(k) || labelFor(k)}</div>
-              <div style={{ fontSize: '1.1rem', marginTop: 4 }}>{displayValue(v)}</div>
+              <div style={{ fontWeight: 650, color: 'var(--muted)', fontSize: '0.9rem' }}>{teLabelFor(k) || labelFor(k)}</div>
+              <div style={{ fontSize: '1.1rem', marginTop: 4, fontWeight: 550 }}>{displayValue(v)}</div>
             </div>
           ))}
-          {entries.length === 0 && <p className="muted">వివరాలు లేవు.</p>}
+          {entries.length === 0 && <p className="muted">No details yet.</p>}
         </div>
       </section>
 
@@ -131,11 +104,11 @@ export default function DonePage() {
         {msg && <div className="notice notice-ok">{msg}</div>}
         {error && <div className="notice notice-error">{error}</div>}
         <div className="btn-row btn-row-inline">
-          <button type="button" className="btn btn-secondary" onClick={saveDraft} disabled={!!busy}>{busy === 'save' ? '…' : '💾 సేవ్ చేయండి'}</button>
-          <button type="button" className="btn btn-secondary" onClick={exportJson} disabled={!!busy}>{busy === 'export' ? '…' : '⬇️ డౌన్‌లోడ్ (JSON)'}</button>
+          <button type="button" className="btn btn-secondary" onClick={saveDraft} disabled={!!busy}>{busy === 'save' ? 'Saving…' : 'Save draft'}</button>
+          <button type="button" className="btn btn-secondary" onClick={exportJson} disabled={!!busy}>{busy === 'export' ? 'Exporting…' : 'Export JSON'}</button>
         </div>
-        <Link href="/report" className="btn btn-secondary">నివేదిక సరిచేయండి</Link>
-        <Link href="/" className="btn btn-primary" onClick={() => { /* keep report unless new started */ }}>మొదటి స్క్రీన్‌కు వెళ్లండి</Link>
+        <Link href="/report" className="btn btn-secondary">Edit report</Link>
+        <Link href="/" className="btn btn-primary">Home</Link>
       </section>
     </div>
   );

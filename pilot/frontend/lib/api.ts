@@ -1,5 +1,5 @@
 import type {
-  AsrCapabilitiesResponse, ClarifyResponse, ConfirmResponse, DraftHistoryResponse, DraftPayload, DraftSummary,
+  AsrCapabilitiesResponse, AsrProviderRuntimeStatus, ClarifyResponse, ConfirmResponse, DraftHistoryResponse, DraftPayload, DraftSummary,
   EvaluationSummary, ExtractResponse, FeedbackPayload, PilotReport, TestScenario, TranscribeResponse,
 } from './types';
 
@@ -56,6 +56,16 @@ function jsonHeaders(extra?: HeadersInit): HeadersInit {
 export const api = {
   health: () => request<{ status: string; pilot?: boolean; service?: string }>('/health'),
   capabilities: () => request<AsrCapabilitiesResponse>('/asr/capabilities'),
+  fieldsConfig: () => request<Record<string, any>>('/config/fields'),
+  asrStatus: async (provider?: string): Promise<AsrProviderRuntimeStatus | null> => {
+    const q = provider ? `?provider=${encodeURIComponent(provider)}` : '';
+    try {
+      return await request<AsrProviderRuntimeStatus>(`/asr/status${q}`);
+    } catch (err) {
+      if (err instanceof ApiError && (err.status === 404 || err.status === 405 || err.status === 501)) return null;
+      throw err;
+    }
+  },
 
   transcribe: async (params: {
     provider?: string;
