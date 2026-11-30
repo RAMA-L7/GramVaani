@@ -6,11 +6,11 @@
 
 ## P0 — Walkthrough video
 
-**Status:** NOT RECORDED (operator action required).  
+**Status:** COMPLETE. Video recorded, narration merged, and uploaded as a public YouTube link: https://youtu.be/Py-uJFjnISk  
 **Script:** `pilot/docs/VIDEO_WALKTHROUGH_SCRIPT_2026-11-30.md`  
 **Rules:** synthetic/non-identifying content only; show the real app; state when Whisper model or physical microphone is unavailable; no accuracy or impact claims.
 
-After upload, add the public YouTube URL to `README.md` and the submission form.
+The public URL is recorded in `README.md` and the submission packet. Add it to the submission form.
 
 ## P1 — Docker verification
 

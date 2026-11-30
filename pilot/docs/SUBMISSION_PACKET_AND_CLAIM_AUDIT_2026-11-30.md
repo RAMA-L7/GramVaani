@@ -52,7 +52,7 @@
 **Links**
 > Repository: https://github.com/RAMA-L7/GramVaani  
 > Idea deck: https://rama-l7.github.io/GramVaani/  
-> Walkthrough video: TBD — add public YouTube URL after upload  
+> Walkthrough video: https://youtu.be/Py-uJFjnISk  
 > Quick start: `docker compose up --build` → http://localhost:3010
 
 **Evidence**
