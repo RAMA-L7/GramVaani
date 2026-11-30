@@ -67,7 +67,15 @@ are labeled `PILOT_UNVERIFIED / NOT_OFFICIAL / NOT SUBMITTED`.
 
 **Deployment note:** Compose is provided for local/fresh-clone startup. A public deployment also needs a
 publicly reachable backend and `NEXT_PUBLIC_API_BASE` rebuilt to point at it; no deployment credentials
-are committed in this repository.
+are committed in this repository. The public link below hosts the **idea deck**, not a live app.
+
+## Submission artifacts (Round 2)
+
+- **Idea deck (public HTML):** https://rama-l7.github.io/GramVaani/
+- Deck source: [IDEA_DECK_2026-11-30.md](pilot/docs/IDEA_DECK_2026-11-30.md) · [HTML](pilot/docs/IDEA_DECK_2026-11-30.html)
+- **Walkthrough script/storyboard:** [VIDEO_WALKTHROUGH_SCRIPT_2026-11-30.md](pilot/docs/VIDEO_WALKTHROUGH_SCRIPT_2026-11-30.md)
+- **Public YouTube link:** TBD — add after recording and upload.
+- **Live prototype:** not deployed. Full-stack deployment needs a public backend host; no platform credentials are available in this environment.
 
 **Test/report labeling:** repository test and verification reports (e.g. `pilot/docs/TEST_AND_VERIFICATION_REPORT.md`, `pilot/docs/VERIFICATION_REPORT_WORKER_UI.md`) are **repository-reported** for the commits they describe; they should be read with their stated scope/commit context and are not independent reproductions unless explicitly stated.
 
