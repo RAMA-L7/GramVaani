@@ -31,6 +31,8 @@ docker compose up --build
 - Backend health: http://127.0.0.1:8010/api/health
 - Stop: `docker compose down` (add `-v` to remove the local pilot database volume)
 
+The Compose files are provided but were **not executed in the authoring environment** (no Docker CLI available
+there). Run the verification checklist in `pilot/docs/SUBMISSION_EXECUTION_STATUS_2026-11-30.md` on a Docker host.
 The images build from the repository root. Runtime data (local SQLite DB, temp audio, evaluation results)
 is kept in a named volume and is **never baked into the image**. No model is downloaded at build time;
 `FASTER_WHISPER_LOCAL_FILES_ONLY=true` blocks network model fallback. Browser Web Speech, Cloud HTTP

@@ -70,7 +70,7 @@ Use synthetic content such as:
 ---
 
 ### 3:55–4:30 — Evidence and limits (close)
-**Visual:** Show terminal with test summary (25 backend, 20 frontend, typecheck/build pass), then deck limitations slide.
+**Visual:** Show terminal with test summary (28 backend, 20 frontend, typecheck/build pass), then deck limitations slide.
 **Narration:**
 > "Automated tests and the local build pass. Real Whisper inference, physical microphone acceptance, Telugu accuracy and field impact are not measured — those are the next gates. The repo is honest about that, and the deck describes only what is actually built."
 
