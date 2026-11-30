@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>GramVaani — Idea Deck (Wispr × Scaler Round 2)</title>
+<style>
+  :root { --ink:#14231a; --muted:#5d6f64; --bg:#f4f7f5; --card:#fff; --green:#1f7a45; --green-soft:#e8f5ec; --line:#dde5df; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:18px/1.55 "Noto Sans Telugu","Segoe UI",system-ui,sans-serif; }
+  .deck { max-width:1100px; margin:0 auto; padding:32px 20px 80px; }
+  .slide { display:none; background:var(--card); border:1px solid var(--line); border-radius:24px; padding:48px 56px; min-height:620px; box-shadow:0 12px 40px rgba(16,24,20,.06); }
+  .slide.active { display:block; }
+  .kicker { color:var(--green); font-weight:700; text-transform:uppercase; letter-spacing:.08em; font-size:.8rem; }
+  h1 { font-size:2.8rem; line-height:1.15; margin:12px 0 18px; letter-spacing:-.03em; }
+  h2 { font-size:2rem; line-height:1.2; margin:10px 0 18px; letter-spacing:-.02em; }
+  h3 { margin:20px 0 8px; font-size:1.1rem; }
+  p, li { font-size:1.05rem; }
+  ul, ol { padding-left:24px; }
+  .muted { color:var(--muted); }
+  .small { font-size:.9rem; }
+  .note { margin-top:26px; padding:14px 18px; background:var(--green-soft); border-radius:14px; color:#24613d; font-size:.92rem; }
+  table { width:100%; border-collapse:collapse; font-size:.95rem; }
+  th, td { text-align:left; padding:10px 12px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { color:var(--muted); font-size:.8rem; text-transform:uppercase; }
+  .pill { display:inline-block; background:var(--green-soft); color:var(--green); border-radius:999px; padding:5px 12px; font-size:.78rem; font-weight:700; }
+  .nav { position:fixed; bottom:20px; left:50%; transform:translateX(-50%); display:flex; gap:10px; align-items:center; background:#fff; border:1px solid var(--line); border-radius:999px; padding:8px 14px; box-shadow:0 8px 24px rgba(16,24,20,.1); }
+  .nav button { border:0; background:var(--green); color:#fff; border-radius:999px; padding:8px 16px; font-weight:700; cursor:pointer; }
+  .nav button:disabled { opacity:.4; cursor:default; }
+  #counter { font-variant-numeric:tabular-nums; color:var(--muted); font-size:.9rem; }
+  @media print {
+    body { background:#fff; }
+    .deck { padding:0; max-width:none; }
+    .slide, .slide.active { display:block !important; page-break-after:always; box-shadow:none; border:0; border-radius:0; min-height:auto; padding:36px 40px; }
+    .nav { display:none; }
+  }
+</style>
+</head>
+<body>
+<div class="deck">
+
+<section class="slide active">
+  <div class="kicker">Wispr × Scaler · Round 2</div>
+  <h1>GramVaani</h1>
+  <p>Voice-first reporting for Anganwadi work — a Telugu-first research prototype.</p>
+  <ul>
+    <li>Local faster-whisper path with browser / cloud / manual fallbacks.</li>
+    <li>Explicit worker review and confirmation before any sample report is saved.</li>
+  </ul>
+  <p><span class="pill">Experimental</span> <span class="pill">Not official</span> <span class="pill">Not submitted</span></p>
+  <div class="note">Speaker note: say what it is and what it is not. Do not imply government approval.</div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Problem</div>
+  <h2>Documentation burden, not just app entry</h2>
+  <ul>
+    <li>Workers record daily activity in paper registers and digital apps.</li>
+    <li>Desk study in repo: paper registers ~51–82 min/day; app entry ~13–24 min/day (<code>research/RESEARCH_SYNTHESIS.md</code>, D-10).</li>
+    <li>Original "app entry is the main burden" hypothesis was <strong>not supported</strong>.</li>
+    <li>Long-form Telugu typing is a <em>suspected</em> friction point, not field-verified.</li>
+  </ul>
+  <div class="note">We are not claiming measured workload reduction.</div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Research gate</div>
+  <h2>Zero completed field sessions</h2>
+  <p>Observation is <strong>not authorized</strong> until consent/safeguarding blockers are evidenced:</p>
+  <ul>
+    <li>No participant contact, recruitment, consent administration or data collection.</li>
+    <li>Observation-only path supported; audio needs separate explicit consent.</li>
+    <li>Prototype is a hypothesis-testing tool, not a deployed service.</li>
+  </ul>
+  <p class="muted small">Source: research/instruments/OUTSTANDING_BLOCKER_REGISTER.md</p>
+</section>
+
+<section class="slide">
+  <div class="kicker">Built</div>
+  <h2>Speak → Review → Clarify → Report → Done</h2>
+  <table>
+    <tr><th>Step</th><th>Implemented behavior</th></tr>
+    <tr><td>Speak</td><td>Prominent mic, recording/processing states, faster-whisper primary when available; Browser/Web Speech, Cloud HTTP and Manual fallbacks</td></tr>
+    <tr><td>Review</td><td>Editable transcript is the source of truth</td></tr>
+    <tr><td>Clarify</td><td>Gap/ambiguity-driven questions, voice or text answers</td></tr>
+    <tr><td>Report</td><td>Field-level text/voice correction; enum fields as checkboxes/selects; explicit confirmation checkbox</td></tr>
+    <tr><td>Done / History</td><td>Confirmed sample vs draft; local save, JSON export, history dashboard</td></tr>
+  </table>
+  <p class="small muted">Safeguards: no fabricated values, no retained audio, no government submission.</p>
+</section>
+
+<section class="slide">
+  <div class="kicker">Architecture</div>
+  <h2>From speech to a reviewable draft</h2>
+  <ol>
+    <li>Local recording; temp audio deleted after processing.</li>
+    <li><code>faster_whisper</code> loads one cached model; CPU/int8 default; <code>local_files_only=true</code>; status at <code>/api/asr/status</code>.</li>
+    <li>Transcript returned for worker review/edit <em>before</em> extraction.</li>
+    <li>Grounded rule extraction; gaps/ambiguities become clarification questions.</li>
+    <li><code>/api/confirm</code> accepts only explicit boolean true; invalid reports saved as drafts, never confirmed.</li>
+  </ol>
+  <p class="small muted">Evidence: pilot/docs/VOICE_FIRST_WORKFLOW_2026-11-25.md · WHISPER_OFFLINE_RUNTIME_BENCHMARK_2026-11-25.md</p>
+</section>
+
+<section class="slide">
+  <div class="kicker">Verification</div>
+  <h2>What is actually verified</h2>
+  <ul>
+    <li>Backend 25 pytest tests pass; frontend 20 Vitest tests pass; typecheck and production build pass.</li>
+    <li>Local app verified on ports 8010 / 3010; synthetic route audit documented.</li>
+    <li><code>docker compose up --build</code> config added; Docker CLI unavailable here, so not executed.</li>
+  </ul>
+  <p><strong>Blocked:</strong> no staged Whisper model → no real inference; no Telugu accuracy claims. Physical mic acceptance not executed. No field sessions.</p>
+  <div class="note">Say "blocked" plainly. Do not call anything validated that is not.</div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Market</div>
+  <h2>Addressable market — framework, not an asserted figure</h2>
+  <ul>
+    <li><strong>User:</strong> frontline Anganwadi workers maintaining daily activity records.</li>
+    <li><strong>Buyer/user split to validate:</strong> worker (daily effort) vs supervisor/programme (review).</li>
+    <li><strong>Sizing:</strong> workers × documentation minutes/day × value of a minute saved × addressable share.</li>
+    <li>Exact figures need a cited source and field measurement before we quote them.</li>
+    <li><strong>Wedge:</strong> a speech-prepared draft — not a replacement for any government system.</li>
+  </ul>
+  <div class="note">The deck is checked against code. Do not invent TAM numbers on stage.</div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Dependencies</div>
+  <h2>Downstream dependencies are unverified</h2>
+  <table>
+    <tr><th>Dependency</th><th>Status</th></tr>
+    <tr><td>Paper register workflow</td><td>Desk-study evidence only; no observed session</td></tr>
+    <tr><td>Supervisor review / checker</td><td>Instruments drafted, not run</td></tr>
+    <tr><td>Digital app entry</td><td>No integration, no credentials, no compatibility claim (D-11)</td></tr>
+    <tr><td>Government submission</td><td>None — explicitly out of scope</td></tr>
+    <tr><td>Consent / safeguarding / legal / ethics</td><td>Qualified external guidance required; blockers open</td></tr>
+  </table>
+</section>
+
+<section class="slide">
+  <div class="kicker">Go-to-market</div>
+  <h2>Staged, evidence-first plan</h2>
+  <ol>
+    <li>Close governance/consent blockers; observation-only workflow mapping; optional audio with separate consent.</li>
+    <li>Measure the named task: time/motion, correction effort, worker comprehension, Telugu/code-mixed error observations (D-12).</li>
+    <li>If evidence supports it: a narrow speech-drafted daily note with explicit confirmation, no integration claims.</li>
+    <li>Distribution hypothesis (not a claim): worker training materials + supervisor review; partnerships only after requirements are verified.</li>
+    <li>Pricing/market: undecided pending evidence.</li>
+  </ol>
+</section>
+
+<section class="slide">
+  <div class="kicker">Ask</div>
+  <h2>What we need next</h2>
+  <ul>
+    <li>Offline staging of a verified <code>Systran/faster-whisper-small</code> snapshot; then real local inference + benchmark (load time, RTF, CPU/RAM, Telugu observations).</li>
+    <li>Physical Chrome microphone acceptance on real hardware — no simulation.</li>
+    <li>Governance sign-off and qualified external guidance before participant contact.</li>
+    <li>Consented evaluation corpus before any accuracy or impact claim.</li>
+  </ul>
+  <p class="note">Ask: support the research gate — safeguarding/legal review, offline model artifact, field access. Not a claim that the product is deployment-ready.</p>
+</section>
+
+<section class="slide">
+  <div class="kicker">Limitations</div>
+  <h2>Honest limits</h2>
+  <ul>
+    <li>Experimental prototype; not official, not submitted, no government compatibility.</li>
+    <li>No field validation, participant data or retained audio.</li>
+    <li>No model available locally during Round 2 → no real Whisper inference measurements.</li>
+    <li>Rule extraction can miss/misread; worker review and explicit confirmation remain mandatory.</li>
+    <li>Voice-first is a hypothesis, not a proven reduction in workload.</li>
+  </ul>
+</section>
+
+</div>
+
+<div class="nav">
+  <button id="prev" type="button">← Prev</button>
+  <span id="counter"></span>
+  <button id="next" type="button">Next →</button>
+</div>
+
+<script>
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  let i = 0;
+  const counter = document.getElementById('counter');
+  const prev = document.getElementById('prev');
+  const next = document.getElementById('next');
+  function show(n) {
+    i = Math.max(0, Math.min(slides.length - 1, n));
+    slides.forEach((s, idx) => s.classList.toggle('active', idx === i));
+    counter.textContent = (i + 1) + ' / ' + slides.length;
+    prev.disabled = i === 0;
+    next.disabled = i === slides.length - 1;
+    window.scrollTo(0, 0);
+  }
+  prev.addEventListener('click', () => show(i - 1));
+  next.addEventListener('click', () => show(i + 1));
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight' || e.key === 'PageDown') show(i + 1);
+    if (e.key === 'ArrowLeft' || e.key === 'PageUp') show(i - 1);
+  });
+  show(0);
+</script>
+</body>
+</html>
