@@ -75,6 +75,8 @@ are committed in this repository. The public link below hosts the **idea deck**,
 
 ## Submission artifacts (Round 2)
 
+- **Pitch deck PDF (submit this):** `pilot/docs/IDEA_DECK_2026-11-30.pdf` (126 KB)
+- **3-minute demo video:** `pilot/docs/narration/GramVaani_walkthrough_3min.mp4` (2:55)
 - **Idea deck (public HTML):** https://rama-l7.github.io/GramVaani/
 - Deck source: [IDEA_DECK_2026-11-30.md](pilot/docs/IDEA_DECK_2026-11-30.md) · [HTML](pilot/docs/IDEA_DECK_2026-11-30.html)
 - **Walkthrough script/storyboard:** [VIDEO_WALKTHROUGH_SCRIPT_2026-11-30.md](pilot/docs/VIDEO_WALKTHROUGH_SCRIPT_2026-11-30.md)
