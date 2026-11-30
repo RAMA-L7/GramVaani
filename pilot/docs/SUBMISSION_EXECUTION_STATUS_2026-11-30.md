@@ -6,7 +6,7 @@
 
 ## P0 — Walkthrough video
 
-**Status:** COMPLETE. Video recorded, narration merged, and uploaded as a public YouTube link: https://youtu.be/Py-uJFjnISk  
+**Status:** COMPLETE. Video recorded, narration merged, cut to 2:55 for the 3-minute limit, and uploaded as a public YouTube link: https://youtu.be/OErB8yo5SDI  
 **Script:** `pilot/docs/VIDEO_WALKTHROUGH_SCRIPT_2026-11-30.md`  
 **Rules:** synthetic/non-identifying content only; show the real app; state when Whisper model or physical microphone is unavailable; no accuracy or impact claims.
 

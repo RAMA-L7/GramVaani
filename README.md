@@ -81,7 +81,7 @@ are committed in this repository. The public link below hosts the **idea deck**,
 - Deck source: [IDEA_DECK_2026-11-30.md](pilot/docs/IDEA_DECK_2026-11-30.md) · [HTML](pilot/docs/IDEA_DECK_2026-11-30.html)
 - **Walkthrough script/storyboard:** [VIDEO_WALKTHROUGH_SCRIPT_2026-11-30.md](pilot/docs/VIDEO_WALKTHROUGH_SCRIPT_2026-11-30.md)
 - **Multiple synthetic demo scenarios:** [DEMO_SCENARIOS_2026-11-30.md](pilot/docs/DEMO_SCENARIOS_2026-11-30.md)
-- **Public YouTube link:** https://youtu.be/Py-uJFjnISk
+- **Public YouTube link:** https://youtu.be/OErB8yo5SDI
 - **Live prototype:** not deployed. Full-stack deployment needs a public backend host; no platform credentials are available in this environment.
 
 **Test/report labeling:** repository test and verification reports (e.g. `pilot/docs/TEST_AND_VERIFICATION_REPORT.md`, `pilot/docs/VERIFICATION_REPORT_WORKER_UI.md`) are **repository-reported** for the commits they describe; they should be read with their stated scope/commit context and are not independent reproductions unless explicitly stated.
