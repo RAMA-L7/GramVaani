@@ -63,6 +63,8 @@ pilot/**/*.m4a
 pilot/**/*.mp3
 pilot/**/*.webm
 pilot/**/*.ogg
+pilot/**/*.mp4
+pilot/**/*.mov
 # Evaluation: keep curated summaries/docs, ignore raw/local runs and any local audio artifacts
 pilot/evaluation/results/*.local.*
 pilot/evaluation/corpus/**/*.wav

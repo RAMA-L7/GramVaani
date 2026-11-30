@@ -14,9 +14,16 @@ Regenerate the original Windows SAPI tracks (more robotic):
 PowerShell -NoProfile -ExecutionPolicy Bypass -File D:\GramVaani\pilot\scripts\generate_narration.ps1
 ```
 
+Regenerate narration timed to the recorded video:
+
+```powershell
+py -3 pilot\scripts\generate_narration_for_recording.py
+```
+
 | File | Contents | Duration |
 |---|---|---|
-| `video-walkthrough-main-gtts.mp3` | **Recommended.** 8 core paragraphs, natural gTTS voice | ~2:36 |
+| `video-matched-gtts.mp3` | **Use for the recorded video.** Narration placed at the exact screens shown in `export-1796045694862.mp4` | 5:43 |
+| `video-walkthrough-main-gtts.mp3` | 8 core paragraphs, natural gTTS voice | ~2:36 |
 | `video-walkthrough-full-gtts.mp3` | **Recommended.** Core + fallback lines + 4 multi-example lines | ~3:13 |
 | `video-walkthrough-main-gtts-us.mp3` | Same as main with US English accent | ~2:36 |
 | `video-walkthrough-main.wav` / `.mp3` | Original Windows SAPI voice | ~2:40 |
